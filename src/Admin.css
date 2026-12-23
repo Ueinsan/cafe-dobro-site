@@ -1,0 +1,45 @@
+.admin-page { background: #f5f1e9; color: #25312d; min-height: 100vh; padding: 0 28px 60px; }
+.admin-header { align-items: center; border-bottom: 1px solid #d9d6cd; display: flex; justify-content: space-between; margin: 0 auto; max-width: 1320px; padding: 20px 0; }
+.admin-brand { align-items: center; display: inline-flex; gap: 10px; text-decoration: none; }
+.admin-brand-mark { align-items: center; background: #344c3e; border-radius: 50%; color: #f6ecdc; display: inline-flex; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; height: 38px; justify-content: center; width: 38px; }
+.admin-brand strong { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 500; }
+.admin-brand small { color: #6d756f; display: block; font-size: 10px; letter-spacing: .08em; margin-top: 3px; text-transform: uppercase; }
+.admin-back { color: #344c3e; font-size: 13px; text-decoration: none; }
+.admin-content { margin: 0 auto; max-width: 1320px; padding-top: 58px; }
+.admin-title-row { align-items: end; display: flex; gap: 24px; justify-content: space-between; }
+.admin-eyebrow { color: #b66b4b; font-size: 11px; font-weight: 700; letter-spacing: .16em; margin: 0 0 14px; text-transform: uppercase; }
+.admin-title-row h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(34px, 4vw, 54px); font-weight: 400; letter-spacing: -.025em; line-height: 1; margin: 0; }
+.admin-description { color: #6d756f; font-size: 14px; margin: 14px 0 0; }
+.admin-refresh { background: #344c3e; border: 0; border-radius: 3px; color: #fff; font-size: 12px; font-weight: 650; padding: 13px 17px; }
+.admin-refresh:disabled { cursor: wait; opacity: .65; }
+.admin-status { align-items: center; background: #e8e1d6; color: #344c3e; display: flex; flex-wrap: wrap; font-size: 12px; gap: 8px; margin: 34px 0 20px; padding: 14px 16px; }
+.admin-status-dot { background: #4f8a59; border-radius: 50%; height: 8px; width: 8px; }
+.admin-status code, .admin-footnote code, .admin-error code { color: inherit; font-family: Consolas, monospace; font-size: 11px; }
+.admin-status-divider { color: #9c9b91; }
+.admin-request-count { font-weight: 700; margin-left: auto; }
+.request-table-wrap { background: #fff; border: 1px solid #d9d6cd; overflow-x: auto; }
+.request-table { border-collapse: collapse; min-width: 1000px; width: 100%; }
+.request-table th { background: #344c3e; color: #fff; font-size: 10px; font-weight: 650; letter-spacing: .08em; padding: 14px 15px; text-align: left; text-transform: uppercase; }
+.request-table td { border-bottom: 1px solid #e6e3db; font-size: 12px; line-height: 1.5; max-width: 250px; padding: 15px; vertical-align: top; }
+.request-table tr:last-child td { border-bottom: 0; }
+.request-table tbody tr:hover { background: #fbfaf7; }
+.request-table td strong, .request-table td span, .request-table td a { display: block; }
+.request-table td strong { font-weight: 650; }
+.request-table td span { color: #6d756f; margin-top: 5px; }
+.request-table td a { color: #b66b4b; margin-top: 5px; text-decoration: none; }
+.admin-empty, .admin-error { background: #fff; border: 1px solid #d9d6cd; margin-top: 20px; padding: 36px; }
+.admin-empty { color: #6d756f; text-align: center; }
+.admin-empty strong { color: #25312d; display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 400; }
+.admin-empty p { font-size: 13px; line-height: 1.6; margin: 9px auto 18px; max-width: 490px; }
+.admin-empty a { color: #b66b4b; font-size: 12px; font-weight: 700; }
+.admin-error { background: #fff2ee; border-color: #d9a28a; color: #773d29; font-size: 13px; }
+.admin-error p { margin: 8px 0; }
+.admin-footnote { color: #6d756f; font-size: 11px; line-height: 1.6; margin-top: 18px; }
+@media (max-width: 700px) {
+  .admin-page { padding: 0 18px 36px; }
+  .admin-content { padding-top: 38px; }
+  .admin-title-row { align-items: flex-start; flex-direction: column; }
+  .admin-status { align-items: flex-start; }
+  .admin-request-count { margin-left: 0; width: 100%; }
+  .admin-empty, .admin-error { padding: 26px 18px; }
+}
