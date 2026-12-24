@@ -46,13 +46,16 @@ async function findFreePort() {
   throw new Error('Нет свободного порта для тестов')
 }
 
-async function startServer(databaseName, adminPassword) {
+async function startServer(databaseName, adminPassword, { localDemo = false, production = false } = {}) {
   const port = await findFreePort()
   const env = { ...process.env, API_PORT: String(port), DATABASE_PATH: join(tempDir, databaseName) }
   delete env.ADMIN_PASSWORD
   if (adminPassword !== undefined) env.ADMIN_PASSWORD = adminPassword
 
-  const child = spawn(process.execPath, [serverPath], { env, stdio: 'ignore' })
+  if (production) env.NODE_ENV = 'production'
+  else delete env.NODE_ENV
+  const args = localDemo ? [serverPath, '--local-demo'] : [serverPath]
+  const child = spawn(process.execPath, args, { env, stdio: 'ignore' })
   const url = `http://127.0.0.1:${port}`
 
   for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -278,6 +281,34 @@ test('Если пароль администратора не задан, сер
       const response = await fetch(`${server.url}${path}`, { headers: authHeader('admin', password) })
       assert.equal(response.status, 503)
     }
+  } finally {
+    await stopServer(server)
+  }
+})
+
+test('Локальный демонстрационный режим открывает список заявок без пароля', async () => {
+  const server = await startServer('local-demo.sqlite', undefined, { localDemo: true })
+  try {
+    const response = await fetch(`${server.url}/api/requests`)
+    assert.equal(response.status, 200)
+    assert.ok(Array.isArray((await response.json()).requests))
+    // An absent frontend build may return 404, but must not require authentication.
+    const admin = await fetch(`${server.url}/admin`)
+    assert.notEqual(admin.status, 401)
+    assert.notEqual(admin.status, 503)
+    assert.equal(admin.headers.get('www-authenticate'), null)
+  } finally {
+    await stopServer(server)
+  }
+})
+
+test('В production демонстрационный флаг не отключает защиту', async () => {
+  const server = await startServer('production-demo.sqlite', password, { localDemo: true, production: true })
+  try {
+    for (const path of ['/api/requests', '/admin']) {
+      assert.equal((await fetch(`${server.url}${path}`)).status, 401)
+    }
+    assert.equal((await fetch(`${server.url}/api/requests`, { headers: authHeader('admin', password) })).status, 200)
   } finally {
     await stopServer(server)
   }

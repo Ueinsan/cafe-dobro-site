@@ -12,7 +12,10 @@ const port = Number(process.env.API_PORT) || 3001
 const adminPassword = process.env.ADMIN_PASSWORD
 
 const { db, insertRequest } = createRequestDatabase(databasePath)
-const requireAdmin = createAdminMiddleware(adminPassword)
+// Explicit opt-in for the loopback-only demo started by npm run dev.
+// Production mode must never allow the passwordless demo.
+const localDemo = process.argv.includes('--local-demo') && process.env.NODE_ENV !== 'production'
+const requireAdmin = localDemo ? (_req, _res, next) => next() : createAdminMiddleware(adminPassword)
 const app = express()
 
 app.disable('x-powered-by')
