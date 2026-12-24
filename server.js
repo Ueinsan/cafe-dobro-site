@@ -9,7 +9,7 @@ const projectDir = dirname(fileURLToPath(import.meta.url))
 const dataDir = join(projectDir, 'data')
 const databasePath = process.env.DATABASE_PATH || join(dataDir, 'cafe-requests.sqlite')
 const port = Number(process.env.API_PORT) || 3001
-const adminPassword = process.env.ADMIN_PASSWORD === undefined ? '111' : process.env.ADMIN_PASSWORD
+const adminPassword = process.env.ADMIN_PASSWORD
 
 const { db, insertRequest } = createRequestDatabase(databasePath)
 const requireAdmin = createAdminMiddleware(adminPassword)

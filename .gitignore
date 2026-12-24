@@ -12,9 +12,25 @@ dist
 dist-ssr
 *.local
 
-# SQLite database with local demo requests
-data/*.sqlite
-data/*.sqlite-*
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local request data and database backups
+/data/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.sql
+*.bak
 
 # Editor directories and files
 .vscode/*

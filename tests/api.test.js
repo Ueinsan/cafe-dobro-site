@@ -272,7 +272,7 @@ test('Проверка состояния сервера доступна без
 })
 
 test('Если пароль администратора не задан, сервер отвечает 503', async () => {
-  const server = await startServer('no-password.sqlite', '')
+  const server = await startServer('no-password.sqlite')
   try {
     for (const path of ['/api/requests', '/admin']) {
       const response = await fetch(`${server.url}${path}`, { headers: authHeader('admin', password) })
