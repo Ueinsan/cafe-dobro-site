@@ -6,6 +6,8 @@ import galleryTwo from '../assets/cafe-gallery-02.webp'
 import galleryThree from '../assets/cafe-gallery-03.webp'
 import banquetImage from '../assets/cafe-banquet.webp'
 import memorialImage from '../assets/cafe-memorial.webp'
+import { MAX_GUESTS, menus as catalogMenus, plans as catalogPlans } from '../shared/catalog.js'
+import { getToday } from '../shared/date.js'
 
 const events = [
   ['wedding-ritual', 'Трапеза после венчания', 'Тихий семейный праздник после таинства'],
@@ -20,17 +22,21 @@ const events = [
   ['other', 'Другое событие', 'Расскажите, что вы планируете'],
 ].map(([id, title, description]) => ({ id, title, description }))
 
-const plans = [
-  { id: 'long-table', title: 'Один общий стол', guests: '12-20 гостей', min: 12, max: 20, image: galleryTwo, alt: 'Общий стол в зале кафе' },
-  { id: 'u-shape', title: 'П-образная расстановка', guests: '18-32 гостя', min: 18, max: 32, image: banquetImage, alt: 'Праздничная сервировка в кафе' },
-  { id: 'separate-tables', title: 'Несколько отдельных столов', guests: '30-44 гостя', min: 30, max: 44, image: galleryThree, alt: 'Столы для большой компании' },
-]
+const planDetails = {
+  'long-table': { image: galleryTwo, alt: 'Общий стол в зале кафе' },
+  'u-shape': { image: banquetImage, alt: 'Праздничная сервировка в кафе' },
+  'separate-tables': { image: galleryThree, alt: 'Столы для большой компании' },
+}
 
-const menus = [
-  { id: 'banquet', title: 'Банкетное меню', type: 'Банкетное', price: 3200, image: banquetImage, dishes: ['Салат с сезонными овощами', 'Закуски и домашние соленья', 'Горячее блюдо на выбор', 'Монастырская выпечка и десерт', 'Морс, чай и вода'] },
-  { id: 'fasting', title: 'Постное меню', type: 'Постное', price: 2200, image: galleryOne, dishes: ['Овощные закуски', 'Суп дня', 'Горячее постное блюдо', 'Выпечка без скоромных продуктов', 'Морс, чай и вода'] },
-  { id: 'memorial', title: 'Поминальное меню', type: 'Поминальное', price: 1900, image: memorialImage, dishes: ['Кутья', 'Салат и холодные закуски', 'Первое блюдо', 'Горячее блюдо с гарниром', 'Чай и выпечка'] },
-]
+const menuDetails = {
+  banquet: { type: 'Банкетное', image: banquetImage, dishes: ['Салат с сезонными овощами', 'Закуски и домашние соленья', 'Горячее блюдо на выбор', 'Монастырская выпечка и десерт', 'Морс, чай и вода'] },
+  fasting: { type: 'Постное', image: galleryOne, dishes: ['Овощные закуски', 'Суп дня', 'Горячее постное блюдо', 'Выпечка без скоромных продуктов', 'Морс, чай и вода'] },
+  memorial: { type: 'Поминальное', image: memorialImage, dishes: ['Кутья', 'Салат и холодные закуски', 'Первое блюдо', 'Горячее блюдо с гарниром', 'Чай и выпечка'] },
+}
+
+const plans = catalogPlans.map((plan) => ({ ...plan, ...planDetails[plan.id] }))
+const menus = catalogMenus.map((menu) => ({ ...menu, ...menuDetails[menu.id] }))
+const hallCapacity = Math.max(...plans.map((plan) => plan.max))
 
 const gallery = [
   [interiorImage, 'Зал кафе «Доброты»', 'Интерьер кафе Доброты'],
@@ -88,6 +94,7 @@ function App() {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setSubmitting(true)
+    setSubmitted(false)
     setSubmissionError('')
 
     const form = new FormData(event.currentTarget)
@@ -97,8 +104,8 @@ function App() {
       eventType: activeEvent?.title || '',
       otherEvent,
       guests: Number(guestCount),
-      seating: plans.find((plan) => plan.id === selectedPlan)?.title || '',
-      menuId: activeMenu?.id ?? '',
+      seatingId: selectedPlan,
+      menuId: selectedMenu,
       eventDate: dateUnknown ? '' : form.get('date'),
       dateUnknown,
       eventTime: form.get('time'),
@@ -145,13 +152,13 @@ function App() {
             <h1>Аренда зала кафе «Доброты» при монастыре</h1>
             <p className="hero-text">Здесь можно собраться с близкими после венчания или крещения, провести семейный праздник, поминальную трапезу или приходскую встречу. Укажите, сколько будет гостей, и посмотрите, как можно расставить столы в зале.</p>
             <div className="hero-actions"><button className="button button-dark" type="button" onClick={() => scrollTo('events')}>Подобрать рассадку <span>→</span></button><a className="text-link" href="#menu">Посмотреть меню <span>→</span></a></div>
-            <div className="hero-facts"><div><span>Вместимость</span><strong>до 44 гостей</strong></div><div><span>Адрес</span><strong>напротив часовни<br />святого князя Даниила</strong></div><div><span>Часы связи</span><strong>ежедневно<br />с 8:00 до 19:00</strong></div></div>
+            <div className="hero-facts"><div><span>Вместимость</span><strong>до {hallCapacity} гостей</strong></div><div><span>Адрес</span><strong>напротив часовни<br />святого князя Даниила</strong></div><div><span>Часы связи</span><strong>ежедневно<br />с 8:00 до 19:00</strong></div></div>
           </div>
         </section>
 
         <section className="section section-paper" id="events">
           <div className="section-heading"><p className="eyebrow">Сначала выберем повод</p><h2>Для какого события<br />вы выбираете зал?</h2><p>Выберите вариант, чтобы мы показали подходящую рассадку и меню.</p></div>
-          <div className="event-grid">{events.map((item, index) => <button className={`event-card ${selectedEvent === item.id ? 'is-selected' : ''}`} type="button" key={item.id} onClick={() => chooseEvent(item.id)}><span className="card-number">0{index + 1}</span><span className="event-arrow">→</span><strong>{item.title}</strong><small>{item.description}</small></button>)}</div>
+          <div className="event-grid">{events.map((item, index) => <button className={`event-card ${selectedEvent === item.id ? 'is-selected' : ''}`} type="button" key={item.id} onClick={() => chooseEvent(item.id)}><span className="card-number">{String(index + 1).padStart(2, '0')}</span><span className="event-arrow">→</span><strong>{item.title}</strong><small>{item.description}</small></button>)}</div>
           {selectedEvent === 'other' && <div className="other-event"><label htmlFor="other-event">Что вы планируете?</label><input id="other-event" value={otherEvent} onChange={(event) => setOtherEvent(event.target.value)} placeholder="Например, встречу прихода" /></div>}
         </section>
 
@@ -159,9 +166,9 @@ function App() {
 
         <section className="section section-seating" id="seating">
           <div className="section-heading centered-heading"><p className="eyebrow">Шаг 02</p><h2>Сколько будет гостей?</h2><p>Мы покажем схемы, которые можно подготовить в этом зале.</p></div>
-          <div className="guest-picker"><label htmlFor="guest-count">Количество гостей</label><div className="number-input"><input id="guest-count" type="number" min="1" max="100" value={guestCount} onChange={(event) => handleGuestChange(event.target.value)} /><span>человек</span></div></div>
+          <div className="guest-picker"><label htmlFor="guest-count">Количество гостей</label><div className="number-input"><input id="guest-count" type="number" min="1" max={MAX_GUESTS} value={guestCount} onChange={(event) => handleGuestChange(event.target.value)} /><span>человек</span></div></div>
           <div className="selection-note">{guestCount ? <>Подходящие варианты для {guestCount} гостей</> : 'Введите количество гостей'}</div>
-          <div className="plan-grid">{suitablePlans.map((plan) => <article className={`plan-card ${selectedPlan === plan.id ? 'is-selected' : ''}`} key={plan.id}><button className="image-button" type="button" onClick={() => setLightbox({ image: plan.image, alt: plan.alt, caption: plan.title })}><img src={plan.image} alt={plan.alt} /><span>Увеличить фото</span></button><div className="plan-card-body"><div><h3>{plan.title}</h3><p>{plan.guests}</p></div><button className="small-button" type="button" onClick={() => { setSelectedPlan(plan.id); scrollTo('menu') }}>{selectedPlan === plan.id ? 'Выбрано' : 'Выбрать'}</button></div></article>)}</div>
+          <div className="plan-grid">{suitablePlans.map((plan) => <article className={`plan-card ${selectedPlan === plan.id ? 'is-selected' : ''}`} key={plan.id}><button className="image-button" type="button" onClick={() => setLightbox({ image: plan.image, alt: plan.alt, caption: plan.title })}><img src={plan.image} alt={plan.alt} /><span>Увеличить фото</span></button><div className="plan-card-body"><div><h3>{plan.title}</h3><p>от {plan.min} до {plan.max} гостей</p></div><button className="small-button" type="button" onClick={() => { setSelectedPlan(plan.id); scrollTo('menu') }}>{selectedPlan === plan.id ? 'Выбрано' : 'Выбрать'}</button></div></article>)}</div>
           {!suitablePlans.length && guestCount && <div className="empty-state"><strong>Для такого количества гостей схем пока нет</strong><p>Оставьте заявку, и менеджер предложит подходящую рассадку.</p><button className="button button-dark" type="button" onClick={() => scrollTo('request')}>Обсудить рассадку с менеджером</button></div>}
         </section>
 
@@ -186,7 +193,7 @@ function App() {
 
         <section className="section gallery-section" id="gallery"><div className="section-heading"><p className="eyebrow">Зал в деталях</p><h2>Место, которое<br />запоминается</h2><p>Посмотрите, как выглядит кафе в обычный день и во время семейного праздника.</p></div><div className="gallery-grid">{gallery.map(([image, caption, alt], index) => <button type="button" className={`gallery-item gallery-item-${index + 1}`} key={caption} onClick={() => setLightbox({ image, caption, alt })}><img src={image} alt={alt} /><span>{caption}</span></button>)}</div></section>
 
-        <section className="details-band"><div className="details-main"><p className="eyebrow">Условия аренды</p><h2>Всё необходимое<br />для спокойного вечера</h2><div className="details-columns"><div><span>Вместимость</span><strong>до 44 гостей</strong></div><div><span>Продолжительность</span><strong>уточняется<br />при бронировании</strong></div><div><span>В стоимость входит</span><strong>зал, сервировка,<br />уборка после события</strong></div><div><span>Предоплата</span><strong>уточняется<br />с менеджером</strong></div></div><p className="terms-note">Фактические условия и вместимость необходимо подтвердить у кафе перед бронированием.</p></div><div className="equipment"><p className="eyebrow">В зале есть</p><ul><li>Гардероб</li><li>Детские стулья</li><li>Доступ с коляской</li><li>Звуковое оборудование</li><li>Экран для презентаций</li><li>Парковка поблизости</li></ul></div></section>
+        <section className="details-band"><div className="details-main"><p className="eyebrow">Условия аренды</p><h2>Всё необходимое<br />для спокойного вечера</h2><div className="details-columns"><div><span>Вместимость</span><strong>до {hallCapacity} гостей</strong></div><div><span>Продолжительность</span><strong>уточняется<br />при бронировании</strong></div><div><span>В стоимость входит</span><strong>зал, сервировка,<br />уборка после события</strong></div><div><span>Предоплата</span><strong>уточняется<br />с менеджером</strong></div></div><p className="terms-note">Фактические условия и вместимость необходимо подтвердить у кафе перед бронированием.</p></div><div className="equipment"><p className="eyebrow">В зале есть</p><ul><li>Гардероб</li><li>Детские стулья</li><li>Доступ с коляской</li><li>Звуковое оборудование</li><li>Экран для презентаций</li><li>Парковка поблизости</li></ul></div></section>
 
         <section className="section request-section" id="request">
           <div className="request-heading"><p className="eyebrow">Последний шаг</p><h2>Оставьте заявку,<br />а остальное мы уточним</h2><p>Расскажите о планах — менеджер свяжется с вами, проверит дату и поможет собрать трапезу.</p></div>
@@ -200,7 +207,7 @@ function App() {
             <div className="form-grid">
               <label>Ваше имя<input required name="name" placeholder="Как к вам обращаться" /></label>
               <label>Телефон<input required name="phone" type="tel" placeholder="+7 (___) ___-__-__" /></label>
-              <label className="date-field">Дата мероприятия{!dateUnknown && <input required name="date" type="date" />}{dateUnknown && <span className="date-placeholder">Дата пока не определена</span>}<span className="checkbox-line"><input type="checkbox" checked={dateUnknown} onChange={(event) => setDateUnknown(event.target.checked)} /> Дата пока не определена</span></label>
+              <label className="date-field">Дата мероприятия{!dateUnknown && <input required name="date" type="date" min={getToday()} />}{dateUnknown && <span className="date-placeholder">Дата пока не определена</span>}<span className="checkbox-line"><input type="checkbox" checked={dateUnknown} onChange={(event) => setDateUnknown(event.target.checked)} /> Дата пока не определена</span></label>
               <label>Желаемое время<input name="time" type="time" /></label>
               <label className="wide-field">Комментарий<textarea name="comment" rows="4" placeholder="Расскажите о пожеланиях к трапезе"></textarea></label>
             </div>

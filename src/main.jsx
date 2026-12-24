@@ -6,6 +6,6 @@ import Admin from './Admin.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {window.location.pathname.startsWith('/admin') ? <Admin /> : <App />}
+    {/^\/admin(\/|$)/i.test(window.location.pathname) ? <Admin /> : <App />}
   </StrictMode>,
 )

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import './Admin.css'
 
+const errorHints = {
+  401: 'Нажмите «Обновить список» и введите логин admin и пароль из переменной ADMIN_PASSWORD.',
+  503: 'Остановите сервер, задайте пароль в переменной ADMIN_PASSWORD и запустите сервер снова.',
+}
+
 function formatDate(value) {
   if (!value) return '—'
   const date = new Date(`${value.replace(' ', 'T')}Z`)
@@ -11,13 +16,16 @@ function Admin() {
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [errorHint, setErrorHint] = useState('')
 
   const loadRequests = useCallback(async () => {
     setLoading(true)
     setError('')
+    setErrorHint('')
     try {
       const response = await fetch('/api/requests')
       const result = await response.json()
+      setErrorHint(errorHints[response.status] || '')
       if (!response.ok) throw new Error(result.error || 'Не удалось загрузить заявки.')
       setRequests(result.requests)
     } catch (loadError) {
@@ -48,9 +56,9 @@ function Admin() {
           <button className="admin-refresh" type="button" onClick={loadRequests} disabled={loading}>{loading ? 'Обновляем...' : 'Обновить список'}</button>
         </div>
 
-        <div className="admin-status"><span className="admin-status-dot" /> Backend подключён <span className="admin-status-divider">|</span> SQLite: <code>data/cafe-requests.sqlite</code><span className="admin-request-count">Заявок: {requests.length}</span></div>
+        {!error && <div className="admin-status"><span className="admin-status-dot" /> Backend подключён <span className="admin-status-divider">|</span> SQLite: <code>data/cafe-requests.sqlite</code><span className="admin-request-count">Заявок: {requests.length}</span></div>}
 
-        {error && <div className="admin-error" role="alert"><strong>Не удалось получить заявки.</strong><p>{error}</p><span>Запустите из папки проекта команду <code>npm run dev</code>, чтобы поднять сайт и API.</span></div>}
+        {error && <div className="admin-error" role="alert"><strong>Не удалось получить заявки.</strong><p>{error}</p><span>{errorHint || <>Запустите из папки проекта команду <code>npm run dev</code>, чтобы поднять сайт и API.</>}</span></div>}
         {loading && !error && <div className="admin-empty">Загружаем заявки...</div>}
         {!loading && !error && requests.length === 0 && <div className="admin-empty"><strong>Заявок пока нет</strong><p>Отправьте тестовую заявку с главной страницы — она появится здесь и сохранится в SQLite-файле.</p><a href="/#request">Перейти к форме заявки</a></div>}
 
