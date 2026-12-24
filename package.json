@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "concurrently -k -n API,WEB -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "node server.js",
-    "dev:web": "vite --port 5174 --strictPort",
+    "dev:web": "vite --port 5174 --strictPort --logLevel silent",
     "start": "node server.js",
     "build": "vite build",
     "lint": "oxlint",

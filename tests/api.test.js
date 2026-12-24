@@ -50,7 +50,7 @@ async function startServer(databaseName, adminPassword) {
   const port = await findFreePort()
   const env = { ...process.env, API_PORT: String(port), DATABASE_PATH: join(tempDir, databaseName) }
   delete env.ADMIN_PASSWORD
-  if (adminPassword) env.ADMIN_PASSWORD = adminPassword
+  if (adminPassword !== undefined) env.ADMIN_PASSWORD = adminPassword
 
   const child = spawn(process.execPath, [serverPath], { env, stdio: 'ignore' })
   const url = `http://127.0.0.1:${port}`
@@ -272,7 +272,7 @@ test('Проверка состояния сервера доступна без
 })
 
 test('Если пароль администратора не задан, сервер отвечает 503', async () => {
-  const server = await startServer('no-password.sqlite')
+  const server = await startServer('no-password.sqlite', '')
   try {
     for (const path of ['/api/requests', '/admin']) {
       const response = await fetch(`${server.url}${path}`, { headers: authHeader('admin', password) })
